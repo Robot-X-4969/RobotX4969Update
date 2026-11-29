@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.robots.BioBuzz2627.SingleTurret.opmodes;
 import static java.lang.Math.PI;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.libs.components.Pinpoint;
 import org.firstinspires.ftc.teamcode.libs.core.Module;
@@ -14,7 +15,9 @@ import org.firstinspires.ftc.teamcode.robots.BioBuzz2627.SingleTurret.modules.Tu
 
 import java.util.HashMap;
 
-public class SingleTurretTeleOp extends RobotTeleOp {
+
+@TeleOp(name = "Single Turret TeleOp", group = "teleops")
+public final class SingleTurretTeleOp extends RobotTeleOp {
 
     Pinpoint pinpoint;
 
@@ -67,8 +70,6 @@ public class SingleTurretTeleOp extends RobotTeleOp {
 
         MecanumDrive mecanumDrive = new MecanumDrive(this, pinpoint);
         Turret turret = new Turret(this, pinpoint);
-
-
 
         modules.put("drive", mecanumDrive);
         modules.put("turret", turret);

@@ -19,7 +19,6 @@ public interface BaseOpMode {
     void logData(LogEntry logEntry);
     DriverStation getDriverStation();
     Scheduler getScheduler();
-    HashMap<String, Module> getModules();
     Telemetry getTelemetry();
     boolean isInDebugMode();
     double getDeltaTime();

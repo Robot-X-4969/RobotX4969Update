@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.libs.core.Module;
 
 import java.util.HashMap;
 
-public class Turret extends Module {
+public final class Turret extends Module {
 
     private final ServoWrapper turretServo;
     private final MotorWrapper flywheelMotor1;

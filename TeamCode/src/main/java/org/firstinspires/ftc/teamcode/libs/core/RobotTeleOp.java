@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.libs.core;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.libs.util.Clock;
@@ -18,9 +19,17 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     protected final DriverStation driverStation;
     protected final Scheduler scheduler;
     protected final Logger logger;
+
     protected final HashMap<String, Module> modules;
     protected final DriverMenu driverMenu;
     protected final Clock stopwatch;
+
+    protected final VoltageSensor voltageSensor;
+
+    protected final double nominalVoltage = 12.0;
+
+    protected double currentVoltage;
+
     protected double deltaTime;
     protected boolean debugMode;
     protected boolean errorMode;
@@ -31,6 +40,7 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
         scheduler = new Scheduler(this);
         logger = new Logger(this);
         stopwatch = Clock.asStopwatch();
+        voltageSensor = hardwareMap.voltageSensor.iterator().next();
         deltaTime = 0;
         debugMode = false;
 
@@ -91,6 +101,7 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
 
             driverStation.update();
             scheduler.pollEvents();
+            currentVoltage = voltageSensor.getVoltage();
 
             for(Module module : modules.values()){
 
@@ -157,6 +168,7 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
 
             driverStation.update();
             scheduler.pollEvents();
+            currentVoltage = voltageSensor.getVoltage();
 
             control_loop();
 
@@ -233,11 +245,11 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
 
     public final void logData(LogEntry logEntry) {logger.logData(logEntry);}
     public final Scheduler getScheduler() {return scheduler;}
-    public final HashMap<String, Module> getModules() {return modules;}
-    public final boolean isInDebugMode() {return debugMode;}
     public final DriverStation getDriverStation() {return driverStation;}
     public final Telemetry getTelemetry() {return telemetry;}
-    public final double getDeltaTime() {return deltaTime;}
     public final HardwareMap getHardwareMap() {return hardwareMap;}
+    public final boolean isInDebugMode() {return debugMode;}
+    public final double getDeltaTime() {return deltaTime;}
+    public final double getVoltageCompensation() {return nominalVoltage / currentVoltage;}
 
 }

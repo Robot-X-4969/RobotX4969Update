@@ -1,14 +1,12 @@
 package org.firstinspires.ftc.teamcode.libs.drive;
 
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.libs.components.MotorWrapper;
-import org.firstinspires.ftc.teamcode.libs.components.Pinpoint;
 import org.firstinspires.ftc.teamcode.libs.core.BaseOpMode;
 import org.firstinspires.ftc.teamcode.libs.core.Module;
 import org.firstinspires.ftc.teamcode.libs.util.LogEntry;
-import org.firstinspires.ftc.teamcode.libs.util.PIDFController;
+import org.firstinspires.ftc.teamcode.libs.util.MotorPIDFController;
 
 public final class TankDrive extends Module {
 
@@ -18,8 +16,8 @@ public final class TankDrive extends Module {
     private final MotorWrapper backRightMotor;
 
     //private final Pinpoint pinpoint;
-    private final PIDFController leftpidfController;
-    private final PIDFController rightpidfController;
+    private final MotorPIDFController leftpidfControllerMotor;
+    private final MotorPIDFController rightpidfControllerMotor;
     private final int maxMotorRPM;
     private double throttle;
     private double steering;
@@ -49,8 +47,8 @@ public final class TankDrive extends Module {
 
         this.maxMotorRPM = maxMotorRPM;
 
-        this.leftpidfController = PIDFController.createPFController(opMode, 0.001, 0.0032);
-        this.rightpidfController = PIDFController.createPFController(opMode, 0.001 , 0.0032);
+        this.leftpidfControllerMotor = MotorPIDFController.createPFController(opMode, 0.001, 0.0032);
+        this.rightpidfControllerMotor = MotorPIDFController.createPFController(opMode, 0.001 , 0.0032);
 
     }
 
@@ -90,11 +88,11 @@ public final class TankDrive extends Module {
         double targetLeftRPM = (maxMotorRPM * (-throttle + -steering));
         double targetRightRPM = (maxMotorRPM * (-throttle - -steering));
 
-        leftpidfController.setTargetValue(targetLeftRPM, frontLeftMotor.getRPM()/537.7 * 60);
-        rightpidfController.setTargetValue(targetRightRPM, frontRightMotor.getRPM()/537.7 * 60);
+        leftpidfControllerMotor.setTargetValue(targetLeftRPM, frontLeftMotor.getRPM()/537.7 * 60);
+        rightpidfControllerMotor.setTargetValue(targetRightRPM, frontRightMotor.getRPM()/537.7 * 60);
         if(!activated) {
-            frontLeftMotor.setPower(leftpidfController.calculateOutput(frontLeftMotor.getRPM() / 537.7 * 60, 0.1));
-            frontRightMotor.setPower(rightpidfController.calculateOutput(frontRightMotor.getRPM() / 537.7 * 60, 0.1));
+            frontLeftMotor.setPower(leftpidfControllerMotor.calculateOutput(frontLeftMotor.getRPM() / 537.7 * 60, 0.1));
+            frontRightMotor.setPower(rightpidfControllerMotor.calculateOutput(frontRightMotor.getRPM() / 537.7 * 60, 0.1));
         } else {
             frontLeftMotor.stop();
             frontRightMotor.stop();
