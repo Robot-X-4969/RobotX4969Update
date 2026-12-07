@@ -42,8 +42,8 @@ public final class Pinpoint extends Component {
             GoBildaPinpointDriver.GoBildaOdometryPods podType,
             GoBildaPinpointDriver.EncoderDirection xPodDirection,
             GoBildaPinpointDriver.EncoderDirection yPodDirection,
-            int xOffset,
-            int yOffset
+            double xOffset,
+            double yOffset
     ) {
 
         super(opMode, componentName);

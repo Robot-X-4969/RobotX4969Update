@@ -54,4 +54,9 @@ public final class MenuBuilderTest extends RobotTeleOp {
 
     }
 
+    @Override
+    public void customLoopFunction() {
+
+    }
+
 }

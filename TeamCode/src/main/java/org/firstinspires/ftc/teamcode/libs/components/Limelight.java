@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.libs.core.BaseOpMode;
 import org.firstinspires.ftc.teamcode.libs.core.Component;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -16,35 +17,6 @@ import java.util.ArrayList;
  * Autonoumous ai will switch between pipelines when it needs to.
  */
 public final class Limelight extends Component {
-
-    public enum Pipeline {
-        COLOR_BLOB(0, new ArrayList<ColorBlobData>()),
-        FIDUCIAL(1, new ArrayList<>());
-
-        private final int pipelineIndex;
-
-        private final ArrayList<?> pipelineDataMap;
-
-        Pipeline(int pipelineIndex, ArrayList<?> pipelineDataMap) {
-
-            this.pipelineIndex = pipelineIndex;
-            this.pipelineDataMap = pipelineDataMap;
-
-        }
-
-        public int getPipelineIndex() {
-
-            return pipelineIndex;
-
-        }
-
-        public ArrayList<?> getPipelineDataMap() {
-
-            return pipelineDataMap;
-
-        }
-
-    }
 
     private final Limelight3A limelight;
     private LLResult currentResult;
@@ -70,73 +42,39 @@ public final class Limelight extends Component {
 
     }
 
-    public void setPipeline(Pipeline pipeline) {
 
-        limelight.pipelineSwitch(pipeline.getPipelineIndex());
+    public ArrayList<Integer> getFiducialData() {
 
-    }
-
-    public void getColorBlobData(Pipeline pipeline) {
+        ArrayList<Integer> ids = new ArrayList<>();
 
         if(currentResult != null && currentResult.isValid()) {
 
-            for(LLResultTypes.ColorResult blob : currentResult.getColorResults()) {
+            List<LLResultTypes.FiducialResult> fiducialResults = currentResult.getFiducialResults();
 
+            if(fiducialResults != null){
 
+                for(LLResultTypes.FiducialResult fiducial : fiducialResults) {
 
-            }
-        }
+                    ids.add(fiducial.getFiducialId());
 
-    }
-
-    public void getFiducialData() {
-
-        if(currentResult != null && currentResult.isValid()) {
-
-            for(LLResultTypes.FiducialResult fiducial : currentResult.getFiducialResults()) {
-
-
+                }
 
             }
 
         }
 
-    }
-
-
-    static class ColorBlobData {
-
-        private final double tx;
-        private final double ty;
-        private final double ta;
-
-        public ColorBlobData(double tx, double ty, double ta) {
-
-            this.tx = tx;
-            this.ty = ty;
-            this.ta = ta;
-
-        }
-
-        public double getTx() {
-
-            return tx;
-
-        }
-
-        public double getTy() {
-
-            return ty;
-
-        }
-
-        public double getTa() {
-
-            return ta;
-
-        }
+        return ids;
 
     }
+
+    public void setPipeline(int pipeline){
+
+        limelight.pipelineSwitch(pipeline);
+
+
+
+    }
+
 
 }
 

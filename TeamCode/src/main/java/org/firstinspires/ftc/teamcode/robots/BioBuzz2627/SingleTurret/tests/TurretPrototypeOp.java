@@ -24,4 +24,9 @@ public class TurretPrototypeOp extends RobotTeleOp {
 
     }
 
+    @Override
+    public void customLoopFunction() {
+
+    }
+
 }

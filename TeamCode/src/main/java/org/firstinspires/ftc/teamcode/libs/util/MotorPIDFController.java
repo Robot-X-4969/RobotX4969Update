@@ -29,8 +29,6 @@ public final class MotorPIDFController {
 
     }
 
-
-
     public double calculateOutput(double currentVelocity) {
 
         double error = targetVelocity - currentVelocity;
@@ -44,7 +42,7 @@ public final class MotorPIDFController {
 
         previousError = error;
 
-        return F + P + I + D;
+        return Math.min(1.0, Math.max((F + P + I + D) * opMode.getVoltageCompensation(), 0.0));
 
     }
 

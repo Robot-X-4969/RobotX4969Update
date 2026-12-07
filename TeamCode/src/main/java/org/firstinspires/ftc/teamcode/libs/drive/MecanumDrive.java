@@ -79,7 +79,6 @@ public final class MecanumDrive extends Module {
         double xPrime;
         double yPrime;
 
-
         if(isOrientationMode){
 
             xPrime = x * Math.cos(globalAngle) - y * Math.sin(globalAngle);
@@ -99,10 +98,10 @@ public final class MecanumDrive extends Module {
 
         double maxPower = Math.max(Math.max(Math.abs(frontRightPower), Math.abs(frontLeftPower)), Math.max(Math.abs(backRightPower), Math.abs(backLeftPower)));
 
-        frontRight.setPower(maxPower > 1.0 ? frontRightPower / maxPower : frontRightPower);
-        frontLeft.setPower(maxPower > 1.0 ? frontLeftPower / maxPower : frontLeftPower);
-        backRight.setPower(maxPower > 1.0 ? backRightPower / maxPower : backRightPower);
-        backLeft.setPower(maxPower > 1.0 ? backLeftPower / maxPower : backLeftPower);
+        frontRight.setPower((maxPower > 1.0 ? frontRightPower / maxPower : frontRightPower) * opMode.getVoltageCompensation());
+        frontLeft.setPower((maxPower > 1.0 ? frontLeftPower / maxPower : frontLeftPower) * opMode.getVoltageCompensation());
+        backRight.setPower((maxPower > 1.0 ? backRightPower / maxPower : backRightPower) * opMode.getVoltageCompensation());
+        backLeft.setPower((maxPower > 1.0 ? backLeftPower / maxPower : backLeftPower) * opMode.getVoltageCompensation());
 
     }
 

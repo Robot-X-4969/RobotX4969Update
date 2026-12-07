@@ -56,11 +56,6 @@ public abstract class NormalRobotAuton extends LinearOpMode implements BaseOpMod
     }
 
     @Override
-    public HashMap<String, Module> getModules() {
-        return null;
-    }
-
-    @Override
     public boolean isInDebugMode() {
         return false;
     }

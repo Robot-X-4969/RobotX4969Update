@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode.libs.core;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.libs.components.Limelight;
+import org.firstinspires.ftc.teamcode.libs.components.Pinpoint;
 import org.firstinspires.ftc.teamcode.libs.util.Clock;
 import org.firstinspires.ftc.teamcode.libs.util.DriverMenu;
 import org.firstinspires.ftc.teamcode.libs.util.DriverStation;
@@ -23,16 +26,16 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     protected final HashMap<String, Module> modules;
     protected final DriverMenu driverMenu;
     protected final Clock stopwatch;
-
-    protected final VoltageSensor voltageSensor;
-
+    protected VoltageSensor voltageSensor;
+    protected Pinpoint pinpoint;
+    protected Limelight limelight;
     protected final double nominalVoltage = 12.0;
-
     protected double currentVoltage;
-
     protected double deltaTime;
     protected boolean debugMode;
     protected boolean errorMode;
+
+
 
     protected RobotTeleOp() {
 
@@ -40,7 +43,6 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
         scheduler = new Scheduler(this);
         logger = new Logger(this);
         stopwatch = Clock.asStopwatch();
-        voltageSensor = hardwareMap.voltageSensor.iterator().next();
         deltaTime = 0;
         debugMode = false;
 
@@ -51,6 +53,7 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
 
     public abstract DriverMenu initDriverMenu();
     public abstract void initModules();
+    public abstract void customLoopFunction();
 
     protected void control_loop() {
 
@@ -66,6 +69,19 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     public void init() {
 
         try{
+
+            voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
+
+            limelight = new Limelight(this, "limelight");
+            pinpoint = new Pinpoint(
+                    this,
+                    "pinpoint",
+                    GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD,
+                    GoBildaPinpointDriver.EncoderDirection.FORWARD,
+                    GoBildaPinpointDriver.EncoderDirection.FORWARD,
+                    0.0,
+                    0.0
+            );
 
             initModules();
 
@@ -157,7 +173,10 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     @Override
     public void loop() {
 
-        logData(new LogEntry(LogEntry.EntryType.DEBUG, " " + deltaTime, "Delta:"));
+        limelight.update();
+        pinpoint.update();
+
+        logData(new LogEntry(LogEntry.EntryType.DEBUG, " " + currentVoltage, "Voltage:"));
         logData(new LogEntry(LogEntry.EntryType.DEBUG, " " + driverStation.getGamepad1().getLeftStickY(), "Joystick:"));
 
         try{

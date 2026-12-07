@@ -14,13 +14,14 @@ import java.util.HashMap;
 public interface BaseOpMode {
 
     DriverMenu initDriverMenu();
-    void initModules();
-    HardwareMap getHardwareMap();
-    void logData(LogEntry logEntry);
     DriverStation getDriverStation();
     Scheduler getScheduler();
     Telemetry getTelemetry();
+    HardwareMap getHardwareMap();
+    void initModules();
+    void logData(LogEntry logEntry);
     boolean isInDebugMode();
     double getDeltaTime();
+    double getVoltageCompensation();
 
 }

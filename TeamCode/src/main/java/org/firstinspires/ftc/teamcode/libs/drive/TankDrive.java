@@ -16,8 +16,6 @@ public final class TankDrive extends Module {
     private final MotorWrapper backRightMotor;
 
     //private final Pinpoint pinpoint;
-    private final MotorPIDFController leftpidfControllerMotor;
-    private final MotorPIDFController rightpidfControllerMotor;
     private final int maxMotorRPM;
     private double throttle;
     private double steering;
@@ -47,8 +45,6 @@ public final class TankDrive extends Module {
 
         this.maxMotorRPM = maxMotorRPM;
 
-        this.leftpidfControllerMotor = MotorPIDFController.createPFController(opMode, 0.001, 0.0032);
-        this.rightpidfControllerMotor = MotorPIDFController.createPFController(opMode, 0.001 , 0.0032);
 
     }
 
@@ -88,15 +84,8 @@ public final class TankDrive extends Module {
         double targetLeftRPM = (maxMotorRPM * (-throttle + -steering));
         double targetRightRPM = (maxMotorRPM * (-throttle - -steering));
 
-        leftpidfControllerMotor.setTargetValue(targetLeftRPM, frontLeftMotor.getRPM()/537.7 * 60);
-        rightpidfControllerMotor.setTargetValue(targetRightRPM, frontRightMotor.getRPM()/537.7 * 60);
-        if(!activated) {
-            frontLeftMotor.setPower(leftpidfControllerMotor.calculateOutput(frontLeftMotor.getRPM() / 537.7 * 60, 0.1));
-            frontRightMotor.setPower(rightpidfControllerMotor.calculateOutput(frontRightMotor.getRPM() / 537.7 * 60, 0.1));
-        } else {
-            frontLeftMotor.stop();
-            frontRightMotor.stop();
-        }
+
+
         opMode.logData(new LogEntry(LogEntry.EntryType.DEBUG, Double.toString(frontLeftMotor.getRPM()/537.7 * 60), "leftPID:"));
         opMode.logData(new LogEntry(LogEntry.EntryType.DEBUG, Double.toString(frontRightMotor.getRPM()/537.7 * 60), "rightPID:"));
         opMode.logData(new LogEntry(LogEntry.EntryType.DEBUG, Double.toString(throttle), "Throttle:"));

@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.libs.core.BaseOpMode;
 import org.firstinspires.ftc.teamcode.libs.core.Module;
 
 public class IntakeSystem extends Module {
-    private final MotorWrapper motor1;
+
     private final ServoWrapper servo1;
     private final ServoWrapper servo2;
 
@@ -14,7 +14,6 @@ public class IntakeSystem extends Module {
 
         super(opMode);
 
-        this.motor1 = new MotorWrapper(opMode, "intakeMotor");
         this.servo1 = new ServoWrapper(opMode, "leftIntakeServo", ServoWrapper.ServoMode.CONTINUOUS);
         this.servo2 = new ServoWrapper(opMode, "rightIntakeServo", ServoWrapper.ServoMode.CONTINUOUS);
 

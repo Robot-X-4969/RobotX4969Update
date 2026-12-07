@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.libs.components.Pinpoint;
 import org.firstinspires.ftc.teamcode.libs.components.ServoWrapper;
 import org.firstinspires.ftc.teamcode.libs.core.BaseOpMode;
 import org.firstinspires.ftc.teamcode.libs.core.Module;
+import org.firstinspires.ftc.teamcode.libs.util.MotorPIDFController;
 
 import java.util.HashMap;
 
@@ -20,6 +21,8 @@ public final class Turret extends Module {
     private final MotorWrapper flywheelMotor2;
     private final Limelight limelight;
     private final Pinpoint pinpoint;
+
+    private final MotorPIDFController pidf;
 
     private HashMap<Integer, Pose2D> targets;
     private Pose2D currentTarget;
@@ -40,21 +43,20 @@ public final class Turret extends Module {
 
         this.pinpoint = pinpoint;
 
+        pidf = new MotorPIDFController(opMode, 0.0, 0.0, 0.0, 0.0, 0.0);
+
     }
 
     @Override
     protected void init() {
 
-        flywheelMotor1.setMotorMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        flywheelMotor2.setMotorMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        flywheelMotor1.setMotorMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        flywheelMotor2.setMotorMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         turretServo.setServoPosition(0.5);
 
         lastPosX = pinpoint.getX(DistanceUnit.CM);
         lastPosZ = pinpoint.getY(DistanceUnit.CM);
-
-        flywheelMotor1.setPIDFCoefficients(0.0, 0.0, 0.0, 0.0);
-        flywheelMotor2.setPIDFCoefficients(0.0, 0.0, 0.0, 0.0);
 
     }
 
@@ -126,10 +128,13 @@ public final class Turret extends Module {
 
         double diameter = 1.0;
 
-        double shooterTicksPerSecond = ((adjustedTotalVelocity / diameter) / Math.PI) * flywheelMotor1.getTicksPerRev();
+        double shooterRPM = (60 * adjustedTotalVelocity) / (diameter * Math.PI);
 
-        flywheelMotor1.setVelocity(shooterTicksPerSecond);
-        flywheelMotor2.setVelocity(shooterTicksPerSecond);
+        pidf.setTargetValue(shooterRPM, flywheelMotor1.getRPM());
+
+        double output = pidf.calculateOutput(flywheelMotor1.getRPM());
+        flywheelMotor2.setPower(output);
+        flywheelMotor1.setPower(output);
 
     }
 

@@ -85,13 +85,7 @@ public final class MotorWrapper extends Component {
 
     public double getRPM(){
 
-        if(motor.getMode() == DcMotor.RunMode.RUN_USING_ENCODER){
-
-            return motor.getVelocity() * 60 / ticksPerRev;
-
-        }
-
-        return 0.0;
+        return motor.getVelocity() * 60 / ticksPerRev;
 
     }
 
