@@ -78,7 +78,7 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
                     "pinpoint",
                     GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD,
                     GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                    GoBildaPinpointDriver.EncoderDirection.FORWARD,
+                    GoBildaPinpointDriver.EncoderDirection.REVERSED,
                     0.0,
                     0.0
             );

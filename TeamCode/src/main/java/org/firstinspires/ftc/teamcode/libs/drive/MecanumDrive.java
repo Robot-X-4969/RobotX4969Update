@@ -3,10 +3,12 @@ package org.firstinspires.ftc.teamcode.libs.drive;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.libs.components.MotorWrapper;
 import org.firstinspires.ftc.teamcode.libs.components.Pinpoint;
 import org.firstinspires.ftc.teamcode.libs.core.BaseOpMode;
 import org.firstinspires.ftc.teamcode.libs.core.Module;
+import org.firstinspires.ftc.teamcode.libs.util.LogEntry;
 
 public final class MecanumDrive extends Module {
 
@@ -31,6 +33,8 @@ public final class MecanumDrive extends Module {
         frontRight = new MotorWrapper(opMode,"frontRight", 0.0);
         backLeft = new MotorWrapper(opMode, "backLeft", 0.0);
         backRight = new MotorWrapper(opMode, "backRight", 0.0);
+        frontRight.setReverse(true);
+        backRight.setReverse(true);
 
     }
 
@@ -72,17 +76,26 @@ public final class MecanumDrive extends Module {
     @Override
     protected void loop() {
 
-        pinpoint.update();
+        if(opMode.isInDebugMode()){
+            opMode.logData(new LogEntry(LogEntry.EntryType.DEBUG, "" + pinpoint.getX(DistanceUnit.CM), "X: "));
+            opMode.logData(new LogEntry(LogEntry.EntryType.DEBUG, "" + pinpoint.getY(DistanceUnit.CM), "Y: "));
+            opMode.logData(new LogEntry(LogEntry.EntryType.DEBUG, "" + pinpoint.getHeading(AngleUnit.DEGREES), "Heading: "));
+        }
 
         double globalAngle = pinpoint.getHeading(AngleUnit.RADIANS) + driverOffset;
+
+        opMode.logData(new LogEntry(LogEntry.EntryType.DEBUG, ""+globalAngle, "GlobleAngle"));
 
         double xPrime;
         double yPrime;
 
         if(isOrientationMode){
 
-            xPrime = x * Math.cos(globalAngle) - y * Math.sin(globalAngle);
-            yPrime = -y * Math.cos(globalAngle) - x * Math.sin(globalAngle);
+            double forward = -y;
+            double strafe = x;
+
+            xPrime = strafe * Math.cos(globalAngle) + forward * Math.sin(globalAngle);
+            yPrime = forward * Math.cos(globalAngle) - strafe * Math.sin(globalAngle);
 
         } else {
 
@@ -91,10 +104,10 @@ public final class MecanumDrive extends Module {
 
         }
 
-        double frontRightPower = yPrime + xPrime + r;
-        double frontLeftPower = yPrime - xPrime - r;
-        double backRightPower = yPrime - xPrime + r;
-        double backLeftPower = yPrime + xPrime - r;
+        double frontLeftPower  = yPrime + xPrime + r;
+        double frontRightPower = yPrime - xPrime - r;
+        double backLeftPower   = yPrime - xPrime + r;
+        double backRightPower  = yPrime + xPrime - r;
 
         double maxPower = Math.max(Math.max(Math.abs(frontRightPower), Math.abs(frontLeftPower)), Math.max(Math.abs(backRightPower), Math.abs(backLeftPower)));
 
