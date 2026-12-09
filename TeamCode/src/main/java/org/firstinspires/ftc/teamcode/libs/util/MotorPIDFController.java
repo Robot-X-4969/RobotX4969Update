@@ -40,9 +40,17 @@ public final class MotorPIDFController {
         double I = kI * integral;
         double D = opMode.getDeltaTime() > 0 ? kD * (error - previousError) / opMode.getDeltaTime() : 0;
 
+        if(opMode.isInDebugMode()){
+            opMode.logData(new LogEntry(LogEntry.EntryType.DEBUG, ""+F, "F: "));
+            opMode.logData(new LogEntry(LogEntry.EntryType.DEBUG, ""+P, "P: "));
+            opMode.logData(new LogEntry(LogEntry.EntryType.DEBUG, ""+I, "I: "));
+            opMode.logData(new LogEntry(LogEntry.EntryType.DEBUG, ""+D, "D: "));
+
+        }
         previousError = error;
 
-        return Math.min(1.0, Math.max((F + P + I + D) * opMode.getVoltageCompensation(), 0.0));
+
+        return Math.min(1.0, Math.max((F + P + I + D) * opMode.getVoltageCompensation(), -1.0));
 
     }
 
