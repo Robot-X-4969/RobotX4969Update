@@ -73,12 +73,6 @@ public class PollenTurret extends Module {
     @Override
     protected void loop() {
 
-        flywheelMotor.setMotorMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        turretServo.setServoPosition(0.5);
-
-        lastPosX = pinpoint.getX(DistanceUnit.CM);
-        lastPosZ = pinpoint.getY(DistanceUnit.CM);
-
         double diffX = pinpoint.getX(DistanceUnit.CM) - currentTarget.getX(DistanceUnit.CM);
         double diffZ = pinpoint.getY(DistanceUnit.CM) - currentTarget.getY(DistanceUnit.CM);
 
