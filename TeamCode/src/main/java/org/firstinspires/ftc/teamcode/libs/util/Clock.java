@@ -28,7 +28,6 @@ public final class Clock {
     }
 
     public static Clock asTimer(long duration) {return new Clock(Mode.TIMER, duration);}
-
     public static Clock asStopwatch() {return new Clock(Mode.STOPWATCH, 0);}
 
     public void start() {

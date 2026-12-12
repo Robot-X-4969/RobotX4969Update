@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.libs.util.PedroPathing;
 
 import com.pedropathing.revhub.drivetrains.Mecanum;
+import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.pedropathing.tuning.autotune.Procedure;
 import com.pedropathing.tuning.autotune.Tuner;
 
@@ -25,6 +26,12 @@ public class PedroTuning {
 
         return new PinpointTuner();
 
+    }
+
+    @Tuner
+    public static Procedure foresightTuner() {
+
+        return new ForesightTuner((hardwareMap) -> new PinpointLocalizer(hardwareMap, PedroConstants.localizerConfig), (hardwareMap) -> new Mecanum(hardwareMap, PedroConstants.drivetrainConfig));
     }
 
 

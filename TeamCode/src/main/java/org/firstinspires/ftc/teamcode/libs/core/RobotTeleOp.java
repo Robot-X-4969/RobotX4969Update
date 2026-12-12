@@ -6,7 +6,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.libs.components.Limelight;
 import org.firstinspires.ftc.teamcode.libs.components.Pinpoint;
 import org.firstinspires.ftc.teamcode.libs.util.Clock;
 import org.firstinspires.ftc.teamcode.libs.util.DriverMenu;
@@ -15,7 +14,6 @@ import org.firstinspires.ftc.teamcode.libs.util.LogEntry;
 import org.firstinspires.ftc.teamcode.libs.util.Logger;
 import org.firstinspires.ftc.teamcode.libs.util.Scheduler;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 
 public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
@@ -23,20 +21,14 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     protected final DriverStation driverStation;
     protected final Scheduler scheduler;
     protected final Logger logger;
-
     protected final HashMap<String, Module> modules;
     protected final DriverMenu driverMenu;
     protected final Clock stopwatch;
     protected VoltageSensor voltageSensor;
-
     protected Pinpoint pinpoint;
-    protected final double nominalVoltage = 12.0;
     protected double currentVoltage;
     protected double deltaTime;
     protected boolean debugMode;
-    protected boolean errorMode;
-
-
 
     protected RobotTeleOp() {
 
@@ -46,7 +38,6 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
         stopwatch = Clock.asStopwatch();
         deltaTime = 0;
         debugMode = false;
-
         modules = new HashMap<>();
         driverMenu = initDriverMenu();
 
@@ -54,11 +45,10 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
 
     public abstract DriverMenu initDriverMenu();
     public abstract void initModules();
-    public abstract void customLoopFunction();
 
     protected void control_loop() {
 
-        if(driverStation.getGamepad1().getRightStickButton().justPressed()){
+        if (driverStation.getGamepad1().getRightStickButton().justPressed()) {
 
             debugMode = !debugMode;
 
@@ -69,39 +59,35 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     @Override
     public void init() {
 
-        try{
+        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
 
-            voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
+        pinpoint = new Pinpoint(
+                this,
+                "pinpoint",
+                GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD,
+                GoBildaPinpointDriver.EncoderDirection.FORWARD,
+                GoBildaPinpointDriver.EncoderDirection.FORWARD,
+                0.0,
+                0.0
+        );
 
-            pinpoint = new Pinpoint(
-                    this,
-                    "pinpoint",
-                    GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD,
-                    GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                    GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                    0.0,
-                    0.0
-            );
+        initModules();
 
-            initModules();
+        stopwatch.reset();
+        stopwatch.start();
 
-            stopwatch.reset();
-            stopwatch.start();
+        driverStation.getGamepad1().bind(gamepad1);
+        driverStation.getGamepad2().bind(gamepad2);
 
-            driverStation.getGamepad1().bind(gamepad1);
-            driverStation.getGamepad2().bind(gamepad2);
+        for (Module module : modules.values()) {
 
-            for(Module module : modules.values()){
+            module.init();
 
-                module.init();
+        }
 
-            }
+        if(debugMode){
 
             logger.sendTelemetry();
-
-        } catch (Exception e) {
-
-            handleException(e);
 
         }
 
@@ -109,34 +95,30 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
 
     @Override
     public void init_loop() {
-        try{
 
-            deltaTime = stopwatch.getElapsedSecondsTime();
-            stopwatch.reset();
-            stopwatch.start();
+        deltaTime = stopwatch.getElapsedSecondsTime();
+        stopwatch.reset();
+        stopwatch.start();
+        driverStation.update();
+        scheduler.pollEvents();
+        currentVoltage = voltageSensor.getVoltage();
 
-            driverStation.update();
-            scheduler.pollEvents();
-            currentVoltage = voltageSensor.getVoltage();
+        for (Module module : modules.values()) {
 
-            for(Module module : modules.values()){
+            module.init_loop();
 
-                module.init_loop();
+        }
 
-            }
+        if (driverMenu != null) {
 
-            if(driverMenu != null) {
+            driverMenu.updateMenu();
+            driverMenu.displayMenu();
 
-                driverMenu.updateMenu();
-                driverMenu.displayMenu();
+        }
 
-            }
+        if(debugMode){
 
             logger.sendTelemetry();
-
-        } catch (Exception e) {
-
-            handleException(e);
 
         }
 
@@ -145,28 +127,22 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     @Override
     public void start() {
 
-        try {
+        stopwatch.reset();
+        stopwatch.start();
+        driverStation.update();
+        scheduler.pollEvents();
 
-            stopwatch.reset();
-            stopwatch.start();
+        for (Module module : modules.values()) {
 
-            driverStation.update();
-            scheduler.pollEvents();
-
-            for(Module module : modules.values()){
-
-                module.start();
-
-            }
-
-            logger.sendTelemetry();
-
-        } catch (Exception e) {
-
-            handleException(e);
+            module.start();
 
         }
 
+        if(debugMode){
+
+            logger.sendTelemetry();
+
+        }
 
     }
 
@@ -174,39 +150,30 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     public void loop() {
 
         pinpoint.update();
+        deltaTime = stopwatch.getElapsedSecondsTime();
+        stopwatch.reset();
+        stopwatch.start();
+        driverStation.update();
+        scheduler.pollEvents();
+        currentVoltage = voltageSensor.getVoltage();
 
-        logData(new LogEntry(LogEntry.EntryType.DEBUG, " " + currentVoltage, "Voltage:"));
-        logData(new LogEntry(LogEntry.EntryType.DEBUG, " " + driverStation.getGamepad1().getLeftStickY(), "Joystick:"));
+        control_loop();
 
-        try{
+        for (Module module : modules.values()) {
 
-            deltaTime = stopwatch.getElapsedSecondsTime();
-            stopwatch.reset();
-            stopwatch.start();
+            module.control_loop();
 
-            driverStation.update();
-            scheduler.pollEvents();
-            currentVoltage = voltageSensor.getVoltage();
+        }
 
-            control_loop();
+        for (Module module : modules.values()) {
 
-            for(Module module : modules.values()){
+            module.loop();
 
-                module.control_loop();
+        }
 
-            }
-
-            for(Module module : modules.values()){
-
-                module.loop();
-
-            }
+        if(debugMode){
 
             logger.sendTelemetry();
-
-        } catch (Exception e) {
-
-            handleException(e);
 
         }
 
@@ -215,61 +182,31 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     @Override
     public void stop() {
 
-        try{
+        driverStation.update();
+        scheduler.pollEvents();
 
-            driverStation.update();
-            scheduler.pollEvents();
+        for (Module module : modules.values()) {
 
-            for(Module module : modules.values()){
+            module.stop();
 
-                module.stop();
+        }
 
-            }
+        if(debugMode){
 
             logger.sendTelemetry();
 
-        } catch (Exception e) {
-
-            handleException(e);
-
         }
 
     }
 
-    private void handleException(Exception e) {
-
-        errorMode = true;
-
-        String msg = e.getMessage() != null ? e.getMessage().split("\n")[0] : e.toString();
-
-        logger.logData(new LogEntry(LogEntry.EntryType.ERROR, msg,null));
-
-        logger.sendTelemetry();
-
-        try{
-
-            Thread.sleep(4000);
-
-        } catch (InterruptedException ie) {
-
-            Thread.currentThread().interrupt();
-
-        }
-
-        requestOpModeStop();
-
-    }
-
-
-    public final void logData(LogEntry logEntry) {logger.logData(logEntry);}
-    public final Scheduler getScheduler() {return scheduler;}
-    public final DriverStation getDriverStation() {return driverStation;}
-    public final Telemetry getTelemetry() {return telemetry;}
-    public final HardwareMap getHardwareMap() {return hardwareMap;}
-    public final boolean isInDebugMode() {return debugMode;}
-
-    public final HashMap<String, Module> getModules(){return modules;}
-    public final double getDeltaTime() {return deltaTime;}
-    public final double getVoltageCompensation() {return nominalVoltage / currentVoltage;}
+    public final void logData(LogEntry logEntry) { logger.logData(logEntry); }
+    public final Scheduler getScheduler() { return scheduler; }
+    public final DriverStation getDriverStation() { return driverStation; }
+    public final Telemetry getTelemetry() { return telemetry;}
+    public final HardwareMap getHardwareMap() { return hardwareMap; }
+    public final HashMap<String, Module> getModules() { return modules; }
+    public final boolean isInDebugMode() { return debugMode; }
+    public final double getDeltaTime() { return deltaTime; }
+    public final double getVoltageCompensation() { double nominalVoltage = 12.0; return nominalVoltage / currentVoltage; }
 
 }

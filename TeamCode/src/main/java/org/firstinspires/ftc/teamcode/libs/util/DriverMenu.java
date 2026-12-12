@@ -5,42 +5,15 @@ import org.firstinspires.ftc.teamcode.libs.core.BaseOpMode;
 import java.util.ArrayList;
 import java.util.Stack;
 
-/**
- * Provides an interactive, hierarchical menu system for driver station telemetry.
- * <p>
- * Manages nested menu structures using a stack-based navigation model and controller input
- * to transition between submenus or execute option actions.
- * </p>
- *
- * @author Gavin Farrell
- * @version 1.0
- */
 public final class DriverMenu {
 
-    /** The OpMode context used for telemetry rendering and driver station controller access. */
     private final BaseOpMode opMode;
-
-    /** The root list of top-level menu options. */
     private final ArrayList<MenuOption> menuOptions;
-
-    /** The currently active list of menu options being displayed. */
     private ArrayList<MenuOption> currentMenu;
-
-    /** Stack storing previous menu levels to enable back navigation. */
     private final Stack<ArrayList<MenuOption>> menus;
-
-    /** The index of the currently highlighted option within {@link #currentMenu}. */
     private int currentIndex;
-
-    /** The largest size encountered among all submenus, used to calculate line padding. */
     private int maxItems = 0;
 
-    /**
-     * Constructs a {@code DriverMenu} instance and calculates maximum menu depth padding.
-     *
-     * @param opMode      The active {@link BaseOpMode} instance.
-     * @param menuOptions The top-level list of {@link MenuOption} items.
-     */
     public DriverMenu(BaseOpMode opMode, ArrayList<MenuOption> menuOptions) {
 
         this.opMode = opMode;
@@ -53,10 +26,6 @@ public final class DriverMenu {
 
     }
 
-    /**
-     * Prints the active menu state to telemetry, highlighting the selected item
-     * with a cursor and applying blank lines to match the maximum menu height.
-     */
     public void displayMenu() {
 
         opMode.getTelemetry().addLine("============== DRIVER MENU ==============");
@@ -81,10 +50,6 @@ public final class DriverMenu {
 
     }
 
-    /**
-     * Evaluates gamepad inputs to adjust navigation state, enter submenus,
-     * execute actions, or return to parent menus.
-     */
     public void updateMenu() {
 
         if (opMode.getDriverStation().getGamepad1().getDpadDown().justPressed()) {
@@ -131,11 +96,6 @@ public final class DriverMenu {
 
     }
 
-    /**
-     * Recursively computes the maximum item count across all nested menu levels.
-     *
-     * @param menu The menu list to inspect.
-     */
     private void getMaxMenuItems(ArrayList<MenuOption> menu) {
 
         if (menu.size() > maxItems) {

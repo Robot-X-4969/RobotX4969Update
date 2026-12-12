@@ -13,6 +13,7 @@ import java.util.HashMap;
 
 public interface BaseOpMode {
 
+    void logData(LogEntry logEntry);
     DriverMenu initDriverMenu();
     DriverStation getDriverStation();
     Scheduler getScheduler();
@@ -20,7 +21,6 @@ public interface BaseOpMode {
     HardwareMap getHardwareMap();
     HashMap<String, Module> getModules();
     void initModules();
-    void logData(LogEntry logEntry);
     boolean isInDebugMode();
     double getDeltaTime();
     double getVoltageCompensation();
