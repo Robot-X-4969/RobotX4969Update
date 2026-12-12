@@ -33,13 +33,13 @@ public final class MecanumDrive extends Module {
         frontRight = new MotorWrapper(opMode,"frontRight", 0.0);
         backLeft = new MotorWrapper(opMode, "backLeft", 0.0);
         backRight = new MotorWrapper(opMode, "backRight", 0.0);
-        frontRight.setReverse(true);
-
 
     }
 
     @Override
     protected void init() {
+
+        frontRight.setReverse(true);
 
         backLeft.setMotorMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         backRight.setMotorMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -49,14 +49,10 @@ public final class MecanumDrive extends Module {
     }
 
     @Override
-    protected void init_loop() {
-
-    }
+    protected void init_loop() {}
 
     @Override
-    protected void start() {
-
-    }
+    protected void start() {}
 
     @Override
     protected void control_loop() {

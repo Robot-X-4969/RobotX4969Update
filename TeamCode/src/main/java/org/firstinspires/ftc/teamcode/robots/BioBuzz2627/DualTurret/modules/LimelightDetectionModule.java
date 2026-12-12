@@ -6,6 +6,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.libs.components.Limelight;
 import org.firstinspires.ftc.teamcode.libs.core.BaseOpMode;
 import org.firstinspires.ftc.teamcode.libs.core.Module;
+import org.firstinspires.ftc.teamcode.libs.util.LogEntry;
 
 
 import java.util.ArrayList;
@@ -13,14 +14,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class LimelightDetectionModule extends Module {
+public final class LimelightDetectionModule extends Module {
 
     Limelight limelight;
-
     HashMap<Integer, ArrayList<Integer>> aprilTagTargets;
-
     String team;
-
     int basket;
 
     public LimelightDetectionModule(BaseOpMode opMode) {
@@ -28,20 +26,15 @@ public class LimelightDetectionModule extends Module {
         super(opMode);
 
         limelight = new Limelight(opMode, "limelight");
-
         limelight.setPipeline(0);
 
     }
 
     @Override
-    protected void init() {
-
-    }
+    protected void init() {}
 
     @Override
-    protected void init_loop() {
-
-    }
+    protected void init_loop() {}
 
     @Override
     protected void start() {
@@ -61,9 +54,7 @@ public class LimelightDetectionModule extends Module {
     }
 
     @Override
-    protected void control_loop() {
-
-    }
+    protected void control_loop() {}
 
     @Override
     protected void loop() {
@@ -79,6 +70,7 @@ public class LimelightDetectionModule extends Module {
             if(!aprilTagTargets.get(basket).contains(aprilTag) && aprilTagTargets.get(otherBasket).contains(aprilTag)){
 
                 basket = otherBasket;
+                opMode.logData(new LogEntry(LogEntry.EntryType.INFO, "Switched target"));
 
                 break;
 
@@ -89,15 +81,9 @@ public class LimelightDetectionModule extends Module {
     }
 
     @Override
-    protected void stop() {
+    protected void stop() {}
 
-    }
-
-    public void setTeam(String team){
-
-        this.team = team;
-
-    }
+    public void setTeam(String team){this.team = team;}
 
     public Pose2D getTarget() {
 

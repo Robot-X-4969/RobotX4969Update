@@ -25,7 +25,6 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     protected final DriverMenu driverMenu;
     protected final Clock stopwatch;
     protected VoltageSensor voltageSensor;
-    protected Pinpoint pinpoint;
     protected double currentVoltage;
     protected double deltaTime;
     protected boolean debugMode;
@@ -60,16 +59,6 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     public void init() {
 
         voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
-
-        pinpoint = new Pinpoint(
-                this,
-                "pinpoint",
-                GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD,
-                GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                0.0,
-                0.0
-        );
 
         initModules();
 
@@ -131,6 +120,7 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
         stopwatch.start();
         driverStation.update();
         scheduler.pollEvents();
+        telemetry.clearAll();
 
         for (Module module : modules.values()) {
 
@@ -149,7 +139,6 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     @Override
     public void loop() {
 
-        pinpoint.update();
         deltaTime = stopwatch.getElapsedSecondsTime();
         stopwatch.reset();
         stopwatch.start();

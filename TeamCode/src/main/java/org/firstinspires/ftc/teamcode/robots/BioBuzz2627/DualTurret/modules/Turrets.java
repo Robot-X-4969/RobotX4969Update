@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.libs.core.BaseOpMode;
 import org.firstinspires.ftc.teamcode.libs.core.Module;
 import org.firstinspires.ftc.teamcode.libs.util.MotorPIDFController;
 
-public class Turrets extends Module {
+public final class Turrets extends Module {
 
     private final ServoWrapper nectarTurretServo;
     private final MotorWrapper nectarFlywheelMotor;
@@ -30,6 +30,8 @@ public class Turrets extends Module {
 
         super(opMode);
 
+        this.pinpoint = pinpoint;
+
         pollenTurretServo = new ServoWrapper(opMode, "pollenTurretServo", ServoWrapper.ServoMode.STANDARD);
         pollenFlywheelMotor = new MotorWrapper(opMode, "pollenFlywheelMotor", 28);
         nectarTurretServo = new ServoWrapper(opMode, "nectarTurretServo", ServoWrapper.ServoMode.STANDARD);
@@ -38,9 +40,6 @@ public class Turrets extends Module {
         pollenFireServo = new ServoWrapper(opMode, "pollenFireServo", ServoWrapper.ServoMode.STANDARD);
         pollenpidf = new MotorPIDFController(opMode, 0.0, 0.0, 0.0, 0.185, 0.0);
         nectarpidf = new MotorPIDFController(opMode, 0.0, 0.0, 0.0, 0.09, 0.0);
-
-        this.pinpoint = pinpoint;
-
 
     }
 
@@ -59,9 +58,7 @@ public class Turrets extends Module {
     }
 
     @Override
-    protected void init_loop() {
-
-    }
+    protected void init_loop() {}
 
     @Override
     protected void start() {
@@ -72,12 +69,11 @@ public class Turrets extends Module {
     }
 
     @Override
-    protected void control_loop() {
-
-    }
+    protected void control_loop() {}
 
     @Override
     protected void loop() {
+
         Pose2D currentTarget = ((LimelightDetectionModule) opMode.getModules().get("limelight")).getTarget();
 
         double diffX = pinpoint.getX(DistanceUnit.CM) - currentTarget.getX(DistanceUnit.CM);
@@ -151,4 +147,5 @@ public class Turrets extends Module {
         nectarFlywheelMotor.setPower(0);
 
     }
+
 }
