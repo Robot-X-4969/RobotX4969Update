@@ -18,6 +18,7 @@ public interface BaseOpMode {
     Scheduler getScheduler();
     Telemetry getTelemetry();
     HardwareMap getHardwareMap();
+    HashMap<String, Module> getModules();
     void initModules();
     void logData(LogEntry logEntry);
     boolean isInDebugMode();

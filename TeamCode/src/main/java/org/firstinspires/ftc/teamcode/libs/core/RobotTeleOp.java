@@ -15,6 +15,7 @@ import org.firstinspires.ftc.teamcode.libs.util.LogEntry;
 import org.firstinspires.ftc.teamcode.libs.util.Logger;
 import org.firstinspires.ftc.teamcode.libs.util.Scheduler;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
@@ -27,8 +28,8 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     protected final DriverMenu driverMenu;
     protected final Clock stopwatch;
     protected VoltageSensor voltageSensor;
+
     protected Pinpoint pinpoint;
-    protected Limelight limelight;
     protected final double nominalVoltage = 12.0;
     protected double currentVoltage;
     protected double deltaTime;
@@ -72,13 +73,12 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
 
             voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
 
-            limelight = new Limelight(this, "limelight");
             pinpoint = new Pinpoint(
                     this,
                     "pinpoint",
                     GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD,
                     GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                    GoBildaPinpointDriver.EncoderDirection.REVERSED,
+                    GoBildaPinpointDriver.EncoderDirection.FORWARD,
                     0.0,
                     0.0
             );
@@ -173,7 +173,6 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     @Override
     public void loop() {
 
-        limelight.update();
         pinpoint.update();
 
         logData(new LogEntry(LogEntry.EntryType.DEBUG, " " + currentVoltage, "Voltage:"));
@@ -268,6 +267,8 @@ public abstract class RobotTeleOp extends OpMode implements BaseOpMode {
     public final Telemetry getTelemetry() {return telemetry;}
     public final HardwareMap getHardwareMap() {return hardwareMap;}
     public final boolean isInDebugMode() {return debugMode;}
+
+    public final HashMap<String, Module> getModules(){return modules;}
     public final double getDeltaTime() {return deltaTime;}
     public final double getVoltageCompensation() {return nominalVoltage / currentVoltage;}
 

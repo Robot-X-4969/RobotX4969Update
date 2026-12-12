@@ -34,7 +34,7 @@ public final class MecanumDrive extends Module {
         backLeft = new MotorWrapper(opMode, "backLeft", 0.0);
         backRight = new MotorWrapper(opMode, "backRight", 0.0);
         frontRight.setReverse(true);
-        backRight.setReverse(true);
+
 
     }
 
